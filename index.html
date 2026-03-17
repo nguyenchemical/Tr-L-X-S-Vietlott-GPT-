@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Vietlott AI Pro</title>
+
+<!-- PWA -->
+<link rel="manifest" href="data:application/json,{
+  &quot;name&quot;:&quot;Vietlott AI Pro&quot;,
+  &quot;short_name&quot;:&quot;VietlottAI&quot;,
+  &quot;start_url&quot;:&quot;.&quot;,
+  &quot;display&quot;:&quot;standalone&quot;,
+  &quot;background_color&quot;:&quot;#b30000&quot;,
+  &quot;theme_color&quot;:&quot;#b30000&quot;
+}">
+
+<style>
+body {
+  margin:0;
+  font-family: system-ui;
+  background: #b30000;
+  color: white;
+  text-align:center;
+}
+header {
+  padding:15px;
+  font-size:22px;
+  font-weight:bold;
+}
+button {
+  padding:12px;
+  margin:10px;
+  border:none;
+  border-radius:10px;
+  background:#ff4444;
+  color:white;
+  font-size:16px;
+}
+.card {
+  background:#fff;
+  color:#000;
+  margin:15px;
+  padding:15px;
+  border-radius:15px;
+}
+.ball {
+  display:inline-block;
+  background:red;
+  color:white;
+  padding:10px;
+  margin:5px;
+  border-radius:50%;
+}
+#wifi {
+  position:fixed;
+  top:10px;
+  right:10px;
+  font-size:20px;
+}
+#meter {
+  height:20px;
+  background:green;
+  border-radius:10px;
+  margin-top:10px;
+}
+#splash {
+  position:fixed;
+  inset:0;
+  background:#b30000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:30px;
+  z-index:999;
+}
+</style>
+</head>
+
+<body>
+
+<div id="splash">🔥 Vietlott AI Pro</div>
+
+<header>🎯 Vietlott AI Dự đoán</header>
+<div id="wifi">📶</div>
+
+<div class="card">
+  <h3>Mega 6/45</h3>
+  <button onclick="predictMega()">Dự đoán AI</button>
+  <div id="mega"></div>
+</div>
+
+<div class="card">
+  <h3>Power 6/55</h3>
+  <button onclick="predictPower()">Dự đoán AI</button>
+  <div id="power"></div>
+</div>
+
+<div class="card">
+  <h3>Jackpot Meter</h3>
+  <div id="meter"></div>
+  <p id="advice"></p>
+</div>
+
+<script>
+
+// Splash
+setTimeout(()=>document.getElementById("splash").style.display="none",2000)
+
+// Detect mạng
+function updateNetwork(){
+  if(navigator.onLine){
+    document.getElementById("wifi").innerText="📶"
+  } else {
+    document.getElementById("wifi").innerText="❌"
+  }
+}
+setInterval(updateNetwork,2000)
+
+// AI logic
+function generateNumbers(max, count){
+  let set=new Set()
+  while(set.size<count){
+    set.add(Math.floor(Math.random()*max)+1)
+  }
+  return [...set].sort((a,b)=>a-b)
+}
+
+// Mega AI
+function predictMega(){
+  let nums
+  do {
+    nums = generateNumbers(45,6)
+    let sum = nums.reduce((a,b)=>a+b,0)
+  } while(sum<120 || sum>180)
+
+  show("mega",nums)
+  jackpotMeter(sum=nums.reduce((a,b)=>a+b,0),150)
+}
+
+// Power AI
+function predictPower(){
+  let nums
+  do {
+    nums = generateNumbers(55,6)
+    let sum = nums.reduce((a,b)=>a+b,0)
+  } while(sum<140 || sum>220)
+
+  show("power",nums)
+  jackpotMeter(sum=nums.reduce((a,b)=>a+b,0),180)
+}
+
+// Hiển thị
+function show(id, nums){
+  navigator.vibrate(100)
+  let html=""
+  nums.forEach(n=>html+=`<span class="ball">${n}</span>`)
+  document.getElementById(id).innerHTML=html
+  playSound()
+}
+
+// Jackpot meter
+function jackpotMeter(sum, ideal){
+  let diff = Math.abs(sum-ideal)
+  let percent = Math.max(0,100-diff)
+
+  let meter = document.getElementById("meter")
+  meter.style.width = percent+"%"
+  meter.style.background = percent>70?"red":percent>40?"orange":"green"
+
+  document.getElementById("advice").innerText =
+    percent>70?"🔥 NÊN VÀO TIỀN":
+    percent>40?"⚠️ Cân nhắc":
+    "🧊 Quan sát thêm"
+}
+
+// Sound
+function playSound(){
+  let audio = new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg")
+  audio.play()
+}
+
+// Fake realtime fetch Vietlott
+async function fetchData(){
+  try{
+    await fetch("https://vietlott.vn/")
+    console.log("Connected realtime")
+  }catch(e){
+    console.log("Offline")
+  }
+}
+setInterval(fetchData,5000)
+
+</script>
+
+</body>
+</html>
